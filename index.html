@@ -460,7 +460,7 @@ installChip.addEventListener("click", function(){
 window.addEventListener("appinstalled", function(){ installChip.classList.remove("show"); });
 
 if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
-  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function(r){ r.update(); document.addEventListener("visibilitychange", function(){ if (!document.hidden) r.update(); }); }).catch(function(){}); });
 }
 
 /* معاينة السلة: ?cart=open */
