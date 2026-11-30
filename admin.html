@@ -96,6 +96,7 @@ details summary{cursor:pointer;font-weight:700}
 <script>
 var $ = function(id){ return document.getElementById(id); };
 var state = { products: [], settings: { whatsapp: "201153017668" } };
+var loaded = false, loadedSha = null; /* لا نشر إلا بعد تحميل ناجح */
 var pendingImages = {}; /* id -> base64 (بدون البادئة) */
 
 function msg(el, kind, text){ el.className = "msg " + kind; el.textContent = text; }
@@ -133,7 +134,7 @@ $("saveConn").onclick = function(){
   saveConn();
   var el = $("connMsg"); msg(el, "info", "بيتم الاختبار...");
   gh("", "GET").then(function(r){
-    if (r.ok) msg(el, "ok", "تم الاتصال ✓ تقدر تحمّل المنتجات وتنشر.");
+    if (r.ok){ msg(el, "ok", "تم الاتصال ✓ بيتم تحميل المنتجات..."); loadProducts(false); }
     else if (r.status === 401 || r.status === 403) msg(el, "err", "المفتاح مش شغال أو مالوش صلاحية repo. راجع الخطوات فوق.");
     else if (r.status === 404) msg(el, "err", "المستودع مش موجود بالاسم ده. راجع اسم المستخدم والمستودع.");
     else msg(el, "err", "حصل خطأ (" + r.status + ").");
@@ -221,20 +222,29 @@ $("plist").addEventListener("change", function(e){
 });
 $("addBtn").onclick = function(){ state.products.push(newProduct()); renderList(); };
 
-$("loadBtn").onclick = function(){
-  var el = $("listMsg"); msg(el, "info", "بيتم التحميل...");
-  gh("products.json", "GET").then(function(r){
-    if (!r.ok){ msg(el, "err", r.status === 404 ? "لسه مفيش products.json اترفع - عدّل اللى قدامك وانشر." : "خطأ (" + r.status + ")."); return null; }
+function loadProducts(quiet){
+  var el = $("listMsg"); if (!quiet) msg(el, "info", "بيتم التحميل...");
+  return gh("products.json", "GET").then(function(r){
+    if (r.status === 404){ loaded = true; loadedSha = null; if (!quiet) msg(el, "info", "لسه مفيش products.json - ضيف المنتجات وانشر."); return null; }
+    if (!r.ok){ msg(el, "err", "فشل التحميل (" + r.status + "). مفيش نشر قبل ما يتحمل."); return null; }
     return r.json();
   }).then(function(d){
     if (!d) return;
     var data = JSON.parse(b64dec(d.content));
-    state.products = data.products || [];
+    if (!data.products || !data.products.length){
+      /* ملف فاضي: اعتبره تحميل ناجح لكن نبّه */
+      state.products = []; loaded = true; loadedSha = d.sha; renderList();
+      msg(el, "info", "الملف على الموقع فاضي حالياً.");
+      return;
+    }
+    state.products = data.products;
     if (data.settings) state.settings = data.settings;
+    loaded = true; loadedSha = d.sha;
     renderList();
-    msg(el, "ok", "اتحمّلت المنتجات الحالية ✓");
-  }).catch(function(){ msg(el, "err", "مشكلة اتصال."); });
-};
+    msg(el, "ok", "اتحمّلت المنتجات الحالية ✓ (" + state.products.length + ")");
+  }).catch(function(){ msg(el, "err", "مشكلة اتصال. مفيش نشر قبل ما يتحمل."); });
+}
+$("loadBtn").onclick = function(){ loadProducts(false); };
 
 /* ===== النشر ===== */
 function putFile(path, contentB64, msgText){
@@ -248,12 +258,19 @@ function putFile(path, contentB64, msgText){
 $("publishBtn").onclick = function(){
   var el = $("pubMsg");
   if (!conn().token){ msg(el, "err", "حط المفتاح واحفظ الاتصال الأول."); return; }
+  if (!loaded){ msg(el, "err", "دوس \"تحميل المنتجات الحالية\" الأول وتأكد إنهم ظاهرين، وبعدين انشر."); return; }
   if (!state.products.length && !confirm("القائمة فاضية. النشر هيمسح كل المنتجات من الموقع. متأكد؟")) return;
   state.settings.whatsapp = $("sWhatsapp").value.trim() || "201153017668";
   msg(el, "info", "بيتم النشر... استنى لحد ما تشوف تمام.");
 
   var ids = Object.keys(pendingImages);
-  var chain = Promise.resolve();
+  var chain = gh("products.json", "GET").then(function(r){
+    if (r.status === 404) return loadedSha === null ? null : Promise.reject(new Error("الملف اتمسح من الموقع - حمّل تاني"));
+    if (!r.ok) return Promise.reject(new Error("مقدرتش أتأكد من النسخة الحالية (" + r.status + ")"));
+    return r.json().then(function(cur){
+      if (cur.sha !== loadedSha) return Promise.reject(new Error("المنتجات اتغيّرت على الموقع من بعد ما حمّلت. دوس تحميل المنتجات وراجع وبعدين انشر"));
+    });
+  });
   ids.forEach(function(id){
     chain = chain.then(function(){
       return putFile("store-" + id + ".jpg", pendingImages[id], "admin: product photo " + id).then(function(r){
@@ -271,6 +288,7 @@ $("publishBtn").onclick = function(){
     })};
     return putFile("products.json", b64enc(JSON.stringify(payload, null, 2)), "admin: update products").then(function(r){
       if (!r.ok) throw new Error("products.json (" + r.status + ")");
+      return r.json().then(function(j){ if (j && j.content && j.content.sha) loadedSha = j.content.sha; });
     });
   }).then(function(){
     renderList();
@@ -282,6 +300,7 @@ $("publishBtn").onclick = function(){
 
 loadConn();
 renderList();
+if (conn().token) loadProducts(false);
 </script>
 </body>
 </html>
