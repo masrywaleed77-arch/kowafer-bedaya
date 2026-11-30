@@ -25,6 +25,7 @@ header a{color:var(--purple-d);background:linear-gradient(135deg,var(--gold-l),v
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 22px rgba(91,42,134,.07)}
 .card h3{font-size:17px;font-weight:800;color:var(--purple);margin-bottom:4px}
 .hint{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+fieldset{border:0;padding:0;margin:0;min-inline-size:0}
 label{display:block;font-size:14px;font-weight:700;color:var(--muted);margin:12px 0 4px}
 input[type=text],input[type=password],input[type=number],input[type=url],textarea{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-height:48px}
 input:focus,textarea:focus{outline:2px solid var(--gold-l);border-color:var(--gold)}
@@ -90,6 +91,33 @@ details summary{cursor:pointer;font-weight:700}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .okbanner{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;background:#128c4a;color:#fff;font-weight:800;border-radius:16px;padding:14px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
 .okbanner.on{display:block}
+/* ===== تحسينات الهاتف ===== */
+body{padding-bottom:170px}
+.tabs{display:grid!important;grid-template-columns:repeat(4,1fr);overflow:visible!important;padding:0 8px!important;gap:0;scroll-snap-type:none}
+.tab{flex:none;padding:9px 2px!important;font-size:14.5px!important;text-align:center;white-space:nowrap;min-height:44px}
+.fade{display:none!important}
+.hint{font-size:14.5px}.helper{font-size:14px}.pmeta{font-size:14.5px}.num{font-size:14px}.chip,.st{font-size:13px}
+label{font-size:15px;margin:10px 0 3px}.msg{font-size:15px}.dirty{font-size:14px}.pair .ph2{font-size:14px}
+header h1 small{font-size:12.5px}
+.card{padding:14px;margin-bottom:12px}
+textarea{min-height:64px}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;box-shadow:0 6px 22px rgba(91,42,134,.07);padding:0 14px;font-size:15px;color:var(--ink);margin-top:0}
+.fold>summary{cursor:pointer;font-weight:800;color:var(--purple);font-size:16px;padding:14px 0;min-height:48px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"+";color:var(--gold);font-size:24px;font-weight:800}
+.fold[open]>summary::after{content:"\2212"}
+.fold[open]{padding-bottom:14px}
+.rg-h{font-size:14px;font-weight:800;margin:10px 0 4px;color:var(--purple)}
+.rg-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px;font-weight:700}
+.rg-i.ok{color:#1f7a3e}.rg-i.no{color:var(--red)}
+.rg-i .btn{flex:0 0 auto;padding:6px 14px;min-height:40px;font-size:14px}
+.wa-msg{font-size:14px;font-weight:700;margin-top:4px;min-height:20px}
+.wa-msg.ok{color:#1f7a3e}.wa-msg.no{color:var(--red)}
+.demo{display:inline-block;font-size:13px;font-weight:800;background:#fff3cd;color:#8a5a00;border:1px solid #f0d58a;border-radius:12px;padding:1px 10px}
+#pubWhy{font-size:14px;font-weight:700;color:var(--red);margin:0 0 6px;text-align:center;display:none}
+#pubWhy.on{display:block}
+#pubWhy.info{color:var(--muted)}
+#pubFix{display:inline-block;margin-inline-start:8px;border:0;background:var(--soft);color:var(--purple);font-family:inherit;font-weight:800;font-size:14px;border-radius:20px;padding:4px 14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -146,21 +174,49 @@ details summary{cursor:pointer;font-weight:700}
   </div>
 
   <div class="pane" id="pane-settings">
+    <div class="card" id="readyCard"><h3>جاهزية الإطلاق</h3><p class="hint">المطلوب لازم يتكمل عشان النشر يتفتح. الاختيارى تقدر تسيبه.</p><div id="readyBox"></div></div>
     <div class="card"><h3>بيانات التواصل والعمل</h3>
-      <label>رقم واتساب استلام الطلبات (بصيغة دولية بدون +)</label>
-      <input type="text" id="sWhatsapp" inputmode="numeric" dir="ltr" placeholder="201153017668">
+      <label>رقم واتساب استلام الطلبات (مطلوب)</label>
+      <input type="text" id="sWhatsapp" inputmode="numeric" dir="ltr" placeholder="201153017668" maxlength="20" autocomplete="off">
+      <div class="wa-msg" id="waMsg"></div>
+      <p class="hint" style="margin:2px 0 0">بالصيغة الدولية بدون + وبدون صفر فى الأول. مثال لمصر: <b dir="ltr">201153017668</b> (20 كود مصر + رقم الموبايل من غير الصفر).</p>
       <label>رقم الاتصال (للزر "اتصلي بنا")</label>
       <input type="text" id="sPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
       <div><div><label>أيام العمل</label><input type="text" id="sHDays" placeholder="مثال: من السبت إلى الخميس"></div>
       <div><label>ساعات العمل</label><input type="text" id="sHTime" placeholder="مثال: من 10 صباحاً حتى 10 مساءً"></div></div>
       <label>العنوان المكتوب</label>
-      <textarea id="sAddr" style="min-height:70px" placeholder="اكتب العنوان كما تريد أن يظهر في الموقع"></textarea>
+      <textarea id="sAddr"  placeholder="اكتب العنوان كما تريد أن يظهر في الموقع"></textarea>
+    </div>
+    <details class="fold" id="polFold"><summary>سياسات الشحن والاسترجاع والخصوصية (اختيارى)</summary>
+      <label>سياسة الشحن والتوصيل (تظهر في صفحة المتجر)</label>
+      <textarea id="sPolShip"  placeholder="مثال: مصاريف الشحن ومدة التوصيل. اتركها فارغة لو مش عايز تعرضها"></textarea>
+      <label>سياسة الاسترجاع والاستبدال</label>
+      <textarea id="sPolRet"  placeholder="اكتبها بنفسك. اتركها فارغة لو مش عايز تعرضها"></textarea>
+      <label>سياسة الخصوصية</label>
+      <textarea id="sPolPriv"  placeholder="اتركها فارغة لو مش عايز تعرضها"></textarea>
+      <p class="hint" id="polShipOff" style="margin-top:6px">سياسة الشحن لن تظهر للعملاء إلا إذا كان التوصيل مفعّلاً.</p>
+    </details>
+    <div class="card" id="delCard"><h3>طرق التسليم</h3>
+      <div class="chips" id="delWrap">
+        <button class="chip" type="button" id="delDeliver">توصيل للعميل</button>
+        <button class="chip" type="button" id="delPickup">استلام من المحل</button>
+        <button class="chip" type="button" id="delBoth">الطريقتان معاً</button>
+      </div>
+      <div class="msg" id="delMsg"></div>
+      <p class="hint">اختاري طريقة تسليم الطلبات. لو التوصيل مفعّل هنطلب منطقة شحن واحدة على الأقل. لو استلام من المحل بس، هنسمح بالنشر من غير مناطق شحن.</p>
+    </div>
+    <div class="card" id="shipCard"><h3>الشحن والتوصيل</h3>
+      <p class="hint">أضف كل منطقة بتشحن ليها: الاسم، تكلفة الشحن بالجنيه (اكتب 0 لو مجاني)، ومدة التوصيل. العميلة بتختار طريقة التسليم أولاً: لو استلام من المحل مفيش شحن بيتحسب، ولو توصيل بتختار المنطقة والتكلفة بتتضاف على الإجمالي. لو التوصيل مفعّل وما أضفتش مناطق، النشر هيتوقف.</p>
+      <div class="row"><button class="btn btn-gold" id="addZone">＋ إضافة منطقة</button></div>
+      <div id="zoneBox"></div>
+    </div>
+    <details class="fold" id="socFold"><summary>روابط فيسبوك وإنستجرام (اختيارى)</summary>
       <label>رابط صفحة فيسبوك</label>
       <input type="url" id="sFb" dir="ltr" placeholder="https://facebook.com/...">
       <label>رابط إنستجرام</label>
       <input type="url" id="sIg" dir="ltr" placeholder="https://instagram.com/...">
-      <p class="hint" style="margin-top:8px">يظهر الرقم والعنوان والمواعيد والروابط في آخر الموقع. تظهر الروابط كأزرار في آخر الموقع. اترك الحقل فارغاً إذا لم تريد إظهاره.</p>
-    </div>
+      <p class="hint" style="margin-top:6px">تظهر الروابط كأزرار فى آخر الموقع. اترك الحقل فارغاً لو مش عايز تعرضه.</p>
+    </details>
     <div class="card" id="connectCard">
       <h3>الاتصال بجت هب</h3>
       <p class="hint">تُدخل هذه البيانات مرة واحدة فقط. يُحفظ المفتاح على جهازك أنت فقط.</p>
@@ -189,12 +245,13 @@ details summary{cursor:pointer;font-weight:700}
 <div class="publish-bar"><div class="publish-in">
   <div class="msg" id="pubMsg"></div>
   <div class="dirty" id="dirty">● توجد تعديلات لم يتم نشرها بعد</div>
+  <div id="pubWhy" role="status"></div>
   <button class="btn btn-purple btn-block" id="publishBtn">نشر التعديلات على الموقع</button>
 </div></div>
 
 <script>
 var $ = function(id){ return document.getElementById(id); };
-var state = { products: [], settings: { whatsapp: "201153017668" } };
+var state = { products: [], settings: { whatsapp: "201153017668", delivery: { mode: "deliver", deliver: true, pickup: false } } };
 var loaded = false, loadedSha = null; /* لا نشر إلا بعد تحميل ناجح */
 var pending = {};   /* مسار الملف -> base64 (صور مستنية الرفع) */
 var openSet = {};   /* المنتجات المفتوحة */
@@ -206,18 +263,29 @@ function b64dec(s){ return decodeURIComponent(escape(atob(s.replace(/\n/g,""))))
 function escA(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
 function escT(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1296).toString(36); }
-function syncPub(){ var b = $("publishBtn"); b.disabled = !dirty || publishing; b.textContent = publishing ? "جارٍ النشر..." : (dirty ? "نشر التعديلات على الموقع" : "لا توجد تعديلات للنشر"); }
-function markDirty(){ dirty = true; $("dirty").classList.add("on"); $("okBanner").classList.remove("on"); syncPub(); }
+function syncPub(){
+  var b = $("publishBtn"), why = $("pubWhy"), r = (typeof readiness === "function") ? readiness() : { missing: [] };
+  var miss = r.missing;
+  function setWhy(t, cls, fix){ why.className = (t ? "on " : "") + (cls || ""); why.innerHTML = t ? escT(t) + (fix ? '<button type="button" id="pubFix">إكمال الآن</button>' : "") : ""; var f = $("pubFix"); if (f) f.onclick = function(){ goField(miss[0].go); }; }
+  if (publishing){ b.disabled = true; b.textContent = "جارٍ النشر..."; setWhy(""); return; }
+  if (!dirty){ b.disabled = true; b.textContent = "لا توجد تعديلات جديدة للنشر"; setWhy(miss.length ? "ناقص للإطلاق: " + miss.map(function(x){ return x.label; }).join("، ") : "مفيش تغييرات جديدة. أى تعديل هتعمله هيفعّل زر النشر.", "info", !!miss.length); return; }
+  if (miss.length){ b.disabled = true; b.textContent = "النشر متوقف: بيانات أساسية ناقصة"; setWhy("سبب التوقف: " + miss.map(function(x){ return x.label; }).join("، "), "", true); return; }
+  b.disabled = false; b.textContent = "نشر التعديلات على الموقع"; setWhy("");
+}
+function markDirty(){ msg($("pubMsg"), "", ""); try { showWa(); renderReady(); } catch(e){} dirty = true; $("dirty").classList.add("on"); $("okBanner").classList.remove("on"); syncPub(); }
 function clearDirty(){ dirty = false; $("dirty").classList.remove("on"); syncPub(); }
 window.addEventListener("beforeunload", function(e){ if (dirty){ e.preventDefault(); e.returnValue = ""; } });
 
 function ex(){ var s = state.settings;
+  if (!s.delivery || typeof s.delivery !== "object" || !(s.delivery.mode === "deliver" || s.delivery.mode === "pickup" || s.delivery.mode === "both")) s.delivery = { mode: "deliver", deliver: true, pickup: false };
   if (!Array.isArray(s.priceList)) s.priceList = [];
   if (!Array.isArray(s.gallery)) s.gallery = [];
   if (!Array.isArray(s.reviews)) s.reviews = [];
   if (!Array.isArray(s.faq)) s.faq = [];
   if (!s.hours || typeof s.hours !== "object") s.hours = {};
   if (!s.social || typeof s.social !== "object") s.social = {};
+  if (!s.shipping || typeof s.shipping !== "object") s.shipping = {};
+  if (!Array.isArray(s.shipping.zones)) s.shipping.zones = [];
   return s; }
 
 /* ===== التبويبات ===== */
@@ -300,6 +368,7 @@ function newProduct(){
            oldPrice: null, img: "", bullets: [], badge: "", hidden: false, out: false };
 }
 function statusBadge(p){
+  if (p.demo) return '<span class="demo">بيانات تجريبية</span> <span class="st hid" style="margin:0">لا تظهر للعملاء</span>';
   if (p.hidden) return '<span class="st hid" style="margin:0">مخفي عن العملاء</span>';
   if (p.out) return '<span class="st out" style="margin:0">ظاهر · نفدت الكمية</span>';
   return '<span class="st vis" style="margin:0">ظاهر على الموقع</span>';
@@ -490,11 +559,115 @@ $("revBox").addEventListener("click", function(e){
   if (confirm("هل تريد حذف هذا الرأي؟")){ ex().reviews.splice(+t.dataset.rdel, 1); markDirty(); renderReviews(); }
 });
 
-["sWhatsapp","sPhone","sHDays","sHTime","sAddr","sFb","sIg"].forEach(function(id){ $(id).addEventListener("input", markDirty); });
-function renderSettings(){
-  var s = ex(); $("sWhatsapp").value = s.whatsapp || ""; $("sFb").value = s.social.facebook || ""; $("sIg").value = s.social.instagram || ""; $("sPhone").value = s.phone || ""; $("sHDays").value = s.hours.days || ""; $("sHTime").value = s.hours.time || ""; $("sAddr").value = s.address || "";
+["sWhatsapp","sPhone","sHDays","sHTime","sAddr","sFb","sIg","sPolShip","sPolRet","sPolPriv"].forEach(function(id){ $(id).addEventListener("input", markDirty); });
+
+/* ===== مناطق الشحن ===== */
+function renderZones(){
+  var a = ex().shipping.zones, box = $("zoneBox");
+  box.innerHTML = a.length ? "" : '<div class="empty">لا توجد مناطق بعد. اضغط ＋ إضافة منطقة.</div>';
+  a.forEach(function(x, i){
+    var d = document.createElement("div"); d.className = "itm";
+    d.innerHTML = '<div class="itm-h"><span class="num">منطقة ' + (i+1) + (x.demo ? ' <span class="demo">بيانات تجريبية</span>' : '') + '</span><span><button class="btn btn-danger btn-sm" data-zdel="' + i + '">حذف</button></span></div>'
+      + '<label>اسم المنطقة</label><input type="text" data-zf="name" data-i="' + i + '" value="' + escA(x.name) + '" placeholder="اكتب اسم المنطقة">'
+      + '<div class="row"><div><label>تكلفة الشحن (جنيه)</label><input type="text" inputmode="decimal" dir="ltr" data-zf="fee" data-i="' + i + '" value="' + escA(x.fee) + '" placeholder="بالجنيه (0 لو مجاني)"></div>'
+      + '<div><label>مدة التوصيل</label><input type="text" data-zf="time" data-i="' + i + '" value="' + escA(x.time) + '" placeholder="اكتب المدة"></div></div>';
+    box.appendChild(d);
+  });
 }
-function renderAll(){ renderList(); renderServices(); renderFaq(); renderPrices(); renderGallery(); renderReviews(); renderSettings(); }
+$("addZone").onclick = function(){ ex().shipping.zones.push({ name: "", fee: "", time: "" }); markDirty(); renderZones(); };
+$("zoneBox").addEventListener("input", function(e){ var f = e.target.dataset.zf; if (!f) return; ex().shipping.zones[+e.target.dataset.i][f] = e.target.value; markDirty(); });
+$("zoneBox").addEventListener("click", function(e){
+  var t = e.target;
+  if (t.dataset.zdel !== undefined && confirm("هل تريد حذف هذه المنطقة؟")){ ex().shipping.zones.splice(+t.dataset.zdel, 1); markDirty(); renderZones(); }
+});
+function arNum(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return d.charCodeAt(0) - 0x0660; }).replace(/[\u066B,]/g, ".").trim(); }
+function zoneErrors(){
+  var bad = "";
+  ex().shipping.zones.forEach(function(z, i){
+    var nm = String(z.name || "").trim(), fee = arNum(z.fee), tm = String(z.time || "").trim();
+    if (!nm && !fee && !tm) return;
+    if (!nm) bad = bad || ("منطقة " + (i+1) + ": اكتب اسم المنطقة.");
+    else if (fee === "" || isNaN(Number(fee)) || Number(fee) < 0) bad = bad || ("منطقة \"" + nm + "\": اكتب تكلفة الشحن كرقم (0 لو مجاني).");
+    else if (deliveryMode() !== "pickup" && !tm) bad = bad || ("منطقة \"" + nm + "\": اكتب مدة التوصيل.");
+  });
+  return bad;
+}
+/* ===== التحقق من رقم الواتساب ===== */
+var WA_EX = "201153017668";
+function waCheck(raw){
+  var s = String(raw == null ? "" : raw).replace(/[\u0660-\u0669]/g, function(d){ return d.charCodeAt(0) - 0x0660; }).replace(/[\s\-().]/g, "");
+  if (!s) return { ok: false, msg: "اكتب رقم واتساب استلام الطلبات. مثال: " + WA_EX };
+  if (/^\+/.test(s) || /^00/.test(s)) return { ok: false, msg: "اكتبه من غير + ومن غير 00. مثال: " + WA_EX };
+  if (!/^\d+$/.test(s)) return { ok: false, msg: "أرقام بس من غير حروف أو رموز. مثال: " + WA_EX };
+  if (s.charAt(0) === "0") return { ok: false, msg: "ابدأ بكود الدولة (مصر 20) بدل الصفر. مثال: " + WA_EX };
+  if (s.indexOf("20") === 0 && !/^20(10|11|12|15)\d{8}$/.test(s)) return { ok: false, msg: "رقم مصر لازم يكون 12 رقم: 20 ثم 10 أو 11 أو 12 أو 15 ثم 8 أرقام. مثال: " + WA_EX };
+  if (s.length < 10 || s.length > 15) return { ok: false, msg: "الرقم لازم يكون من 10 لـ 15 رقم بالصيغة الدولية. مثال: " + WA_EX };
+  return { ok: true, digits: s, msg: "رقم صحيح ✓" };
+}
+function showWa(){ var r = waCheck($("sWhatsapp").value), m = $("waMsg"); m.textContent = $("sWhatsapp").value.trim() ? r.msg : ""; m.className = "wa-msg " + (!$("sWhatsapp").value.trim() ? "" : (r.ok ? "ok" : "no")); return r; }
+$("sWhatsapp").addEventListener("input", showWa);
+/* ===== جاهزية الإطلاق (نظام تحقق فعلى) ===== */
+function realZones(){ return ex().shipping.zones.filter(function(z){ var f = arNum(z.fee); return !z.demo && String(z.name || "").trim() && f !== "" && !isNaN(Number(f)) && Number(f) >= 0 && String(z.time || "").trim(); }); }
+function deliveryMode(){
+  var d = ex().delivery;
+  if (d.mode === "deliver" || d.mode === "pickup" || d.mode === "both") return d.mode;
+  return (d.deliver === false && d.pickup === true) ? "pickup" : ((d.deliver === false && d.pickup === false) ? "none" : ((d.deliver === true && d.pickup === true) ? "both" : "deliver"));
+}
+function syncDelivery(mode){
+  mode = mode || deliveryMode(); var d = ex().delivery;
+  d.mode = mode; d.deliver = mode !== "pickup"; d.pickup = mode !== "deliver";
+  [["delDeliver","deliver"],["delPickup","pickup"],["delBoth","both"]].forEach(function(x){ $(x[0]).classList.toggle("on", mode === x[1]); });
+  $("shipCard").style.display = d.deliver ? "" : "none";
+  if (d.deliver) $("delMsg").className = "msg";
+  else msg($("delMsg"), "info", "التوصيل متوقف حالياً. النشر مسموح من غير مناطق شحن. الاستلام من المحل " + (d.pickup ? "مفعّل للعملاء." : "متوقف كمان: اختاري طريقة تسليم."));
+  $("polShipOff").style.display = d.deliver ? "none" : "";
+}
+[["delDeliver","deliver"],["delPickup","pickup"],["delBoth","both"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ syncDelivery(x[1]); markDirty(); }); });
+function readiness(){
+  var s = ex(), req = [], opt = [];
+  var demoP = state.products.filter(function(p){ return p.demo; }).length, demoZ = s.shipping.zones.filter(function(z){ return z.demo; }).length;
+  var prod = state.products.filter(function(p){ return !p.hidden && !p.demo && String(p.name || "").trim() && Number(p.price) > 0; }).length;
+  req.push({ ok: loaded && prod > 0, label: loaded ? "منتج واحد على الأقل ظاهر وله اسم وسعر صحيح" : "تحميل المنتجات من الموقع", go: "prod" });
+  req.push({ ok: waCheck($("sWhatsapp").value).ok, label: "رقم واتساب استلام الطلبات صحيح", go: "wa" });
+  var mode = deliveryMode();
+  req.push({ ok: mode !== "none", label: "اختار طريقة تسليم الطلبات", go: "delivery" });
+  if (mode === "deliver" || mode === "both") req.push({ ok: realZones().length > 0, label: "منطقة شحن حقيقية واحدة على الأقل بتكلفة ومدة توصيل صحيحتين", go: "zone" });
+  var ze = zoneErrors(); if (ze && mode !== "pickup") req.push({ ok: false, label: ze, go: "zone" });
+  if ([$("sFb").value.trim(), $("sIg").value.trim()].some(function(u){ return u && !/^https:\/\//.test(u); })) req.push({ ok: false, label: "روابط التواصل تبدأ بـ https://", go: "social" });
+  if (demoP || demoZ) req.push({ ok: false, label: "فى بيانات تجريبية (" + (demoP + demoZ) + "): احذف بيانات الاختبار وأضف البيانات الحقيقية بدلاً منها", go: demoZ ? "zone" : "prod" });
+  opt.push({ ok: !!$("sPolRet").value.trim(), label: "سياسة الاسترجاع والاستبدال", go: "ret" });
+  opt.push({ ok: !!$("sPolPriv").value.trim(), label: "سياسة الخصوصية", go: "priv" });
+  opt.push({ ok: !!$("sPhone").value.trim() && !!$("sAddr").value.trim(), label: "رقم الاتصال والعنوان", go: "contact" });
+  if (mode === "pickup") opt.unshift({ ok: realZones().length > 0, label: "مناطق الشحن بتكلفتها ومدتها لو فعّلتِ التوصيل", go: "zone" });
+  return { req: req, opt: opt, missing: req.filter(function(x){ return !x.ok; }) };
+}
+function goField(k){
+  var el = null;
+  if (k === "prod"){ goTab("products"); el = $("loaded") || $(loaded ? "addBtn" : "loadBtn"); }
+  if (k === "social"){ goTab("settings"); el = $("sFb").value.trim() && !/^https:\/\//.test($("sFb").value.trim()) ? $("sFb") : $("sIg"); }
+  if (k === "wa"){ goTab("settings"); el = $("sWhatsapp"); }
+  if (k === "delivery"){ goTab("settings"); el = $("delWrap"); }
+  if (k === "zone"){ goTab("settings"); syncDelivery(); var zi = ex().shipping.zones.findIndex(function(z){ var f = arNum(z.fee); return z.demo || !String(z.name || "").trim() || f === "" || isNaN(Number(f)) || Number(f) < 0; }); if (zi >= 0){ var zone = ex().shipping.zones[zi], fld = !String(zone.name || "").trim() || zone.demo ? "name" : "fee"; el = document.querySelector('#zoneBox [data-i="' + zi + '"][data-zf="' + fld + '"]'); } el = el || $("addZone"); }
+  if (k === "ret"){ goTab("settings"); el = $("sPolRet"); }
+  if (k === "priv"){ goTab("settings"); el = $("sPolPriv"); }
+  if (k === "contact"){ goTab("settings"); el = $("sPhone").value.trim() ? $("sAddr") : $("sPhone"); }
+  if (!el) return;
+  var f = el.closest("details"); if (f) f.open = true;
+  setTimeout(function(){ try { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true }); } catch(e){} }, 380);
+}
+function renderReady(){
+  var r = readiness(), h = '<div class="rg-h">مطلوب للنشر</div>';
+  function row(x, req){ return '<div class="rg-i ' + (x.ok ? "ok" : "no") + '"><span>' + (x.ok ? "✓ " : "✕ ") + escT(x.label) + '</span>' + (x.ok ? "" : '<button class="btn btn-soft" type="button" data-go="' + x.go + '">إكمال الآن</button>') + '</div>'; }
+  h += r.req.map(row).join("") + '<div class="rg-h">اختيارى (تقدر تسيبه)</div>' + r.opt.map(row).join("");
+  h += '<div class="rg-h" style="color:' + (r.missing.length ? 'var(--red)' : '#1f7a3e') + '">' + (r.missing.length ? 'النشر متوقف لحد ما تكمل المطلوب.' : 'المطلوب كله جاهز ✓') + '</div>';
+  $("readyBox").innerHTML = h;
+  syncPub();
+}
+document.addEventListener("click", function(e){ var g = e.target.closest("[data-go]"); if (g) goField(g.dataset.go); });
+function renderSettings(){
+  var s = ex(); syncDelivery(); $("sWhatsapp").value = s.whatsapp || ""; $("sFb").value = s.social.facebook || ""; $("sIg").value = s.social.instagram || ""; $("sPhone").value = s.phone || ""; $("sHDays").value = s.hours.days || ""; $("sHTime").value = s.hours.time || ""; $("sAddr").value = s.address || ""; var pl = (s.policies && typeof s.policies === "object") ? s.policies : {}; $("sPolShip").value = pl.shipping || ""; $("sPolRet").value = pl.returns || ""; $("sPolPriv").value = pl.privacy || ""; showWa(); renderReady();
+}
+function renderAll(){ renderList(); renderZones(); renderServices(); renderFaq(); renderPrices(); renderGallery(); renderReviews(); renderSettings(); }
 
 /* ===== التحميل ===== */
 function loadProducts(quiet){
@@ -527,15 +700,25 @@ function putFile(path, contentB64, msgText){
 }
 $("publishBtn").onclick = function(){
   var el = $("pubMsg");
-  if (publishing) return;
+  if (publishing || !dirty) return;
   if (!conn().token){ msg(el, "err", "أدخل المفتاح أولاً من تبويب الإعدادات."); goTab("settings"); return; }
   if (!loaded){ msg(el, "err", "لم يتم تحميل المنتجات بعد. اضغط \"تحميل من الموقع\" وتأكد من ظهورها، ثم انشر."); return; }
   if (!state.products.length && !confirm("قائمة المنتجات فارغة، وسيؤدي النشر إلى حذف كل المنتجات من الموقع. هل أنت متأكد؟")) return;
   var s = ex();
-  var wa = $("sWhatsapp").value.replace(/\D/g, "");
-  if (wa && (wa.length < 10 || wa.length > 15)){ msg(el, "err", "رقم الواتساب غير صحيح. اكتبه بصيغة دولية بدون + (مثال: 201153017668)."); goTab("settings"); return; }
-  s.whatsapp = wa || "201153017668";
+  var gate = readiness().missing;
+  if (gate.length){ msg(el, "err", "النشر متوقف: " + gate.map(function(x){ return x.label; }).join("، ")); goField(gate[0].go); return; }
+  var waR = waCheck($("sWhatsapp").value);
+  if (!waR.ok){ msg(el, "err", "رقم الواتساب غير صحيح. " + waR.msg); goField("wa"); return; }
+  s.whatsapp = waR.digits;
+  var zerr = zoneErrors(); if (zerr){ msg(el, "err", zerr); goTab("settings"); return; }
+  var dm = deliveryMode(); s.delivery = dm === "both" ? { mode: "both", deliver: true, pickup: true } : dm === "pickup" ? { mode: "pickup", deliver: false, pickup: true } : { mode: "deliver", deliver: true, pickup: false };
+  if (s.delivery.deliver){
+    s.shipping.zones = s.shipping.zones.filter(function(z){ return String(z.name || "").trim() || arNum(z.fee) || String(z.time || "").trim(); })
+      .map(function(z){ var o = { name: String(z.name).trim(), fee: Number(arNum(z.fee)) }; if (String(z.time || "").trim()) o.time = String(z.time).trim(); return o; });
+    if (!s.shipping.zones.length) delete s.shipping;
+  } else if (!s.shipping.zones.length) delete s.shipping;
   s.phone = $("sPhone").value.trim(); s.address = $("sAddr").value.trim();
+  (function(){ var p = {}, a1 = $("sPolShip").value.trim(), a2 = $("sPolRet").value.trim(), a3 = $("sPolPriv").value.trim(); if (a1) p.shipping = a1; if (a2) p.returns = a2; if (a3) p.privacy = a3; if (Object.keys(p).length) s.policies = p; else delete s.policies; })();
   s.hours = { days: $("sHDays").value.trim(), time: $("sHTime").value.trim() };
   var fb = $("sFb").value.trim(), ig = $("sIg").value.trim();
   if ((fb && !/^https:\/\//.test(fb)) || (ig && !/^https:\/\//.test(ig))){ msg(el, "err", "يجب أن تبدأ روابط فيسبوك وإنستجرام بـ https://"); goTab("settings"); return; }
@@ -583,8 +766,9 @@ $("publishBtn").onclick = function(){
   });
 };
 
+if (window.ResizeObserver) new ResizeObserver(function(){ var h = document.querySelector(".publish-bar").getBoundingClientRect().height; document.body.style.paddingBottom = (h + 20) + "px"; }).observe(document.querySelector(".publish-bar"));
 loadConn();
-renderAll(); syncPub(); setTimeout(tabHint, 300); setTimeout(tabHint, 1200); window.addEventListener("load", tabHint); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabHint);
+renderAll(); syncDelivery(); syncPub(); setTimeout(tabHint, 300); setTimeout(tabHint, 1200); window.addEventListener("load", tabHint); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabHint);
 if (conn().token) loadProducts(false); else goTab("settings");
 </script>
 </body>
