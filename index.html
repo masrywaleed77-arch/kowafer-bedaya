@@ -317,7 +317,7 @@ footer{padding:34px 18px 28px;text-align:center}
   <div class="soc" id="socLinks"></div>
   <p>© <span id="yr">2026</span> جميع الحقوق محفوظة</p>
   <a class="admin-link" href="admin.html">دخول المدير</a>
-  <div style="opacity:.35;font-size:11px;margin-top:6px">v20261130g</div>
+  <div style="opacity:.35;font-size:11px;margin-top:6px">v20261130h</div>
 </footer>
 
 <a class="float-cart" id="cartBtn" href="store.html" aria-label="سلة التسوق">
@@ -472,13 +472,13 @@ if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   function sched(){ if (!busy){ busy = true; requestAnimationFrame(check); } }
   window.addEventListener("scroll", sched, { passive: true });
   window.addEventListener("resize", sched);
-  setTimeout(sched, 800); setTimeout(sched, 2500);
+  window.addEventListener("load", sched); document.addEventListener("click", function(){ setTimeout(sched, 60); }); setInterval(sched, 700); sched();
 })();
 </script>
 <script>
 /* فحص الإصدار: لو الصفحة قديمة على التليفون يعيد تحميلها مرة واحدة */
 (function(){
-  var BUILD = "20261130g";
+  var BUILD = "20261130h";
   if (!/^https?:/.test(location.protocol)) return;
   fetch("version.txt?v=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(t){
     if (!t) return; t = t.trim();
