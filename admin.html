@@ -248,6 +248,7 @@ function putFile(path, contentB64, msgText){
 $("publishBtn").onclick = function(){
   var el = $("pubMsg");
   if (!conn().token){ msg(el, "err", "حط المفتاح واحفظ الاتصال الأول."); return; }
+  if (!state.products.length && !confirm("القائمة فاضية. النشر هيمسح كل المنتجات من الموقع. متأكد؟")) return;
   state.settings.whatsapp = $("sWhatsapp").value.trim() || "201153017668";
   msg(el, "info", "بيتم النشر... استنى لحد ما تشوف تمام.");
 
