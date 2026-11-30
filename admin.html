@@ -83,6 +83,7 @@ details summary{cursor:pointer;font-weight:700}
   <div class="top"><h1>لوحة المدير<small>كوافير بداية · BIDA BEAUTY CENTER</small></h1><a href="./" target="_blank">شوف الموقع ↗</a></div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-tab="products">المنتجات</button>
+    <button class="tab" data-tab="services">الخدمات</button>
     <button class="tab" data-tab="prices">الأسعار</button>
     <button class="tab" data-tab="gallery">قبل وبعد</button>
     <button class="tab" data-tab="reviews">الآراء</button>
@@ -96,6 +97,13 @@ details summary{cursor:pointer;font-weight:700}
       <div class="ptools" style="margin-top:0"><button class="btn btn-gold" id="addBtn">＋ منتج جديد</button><button class="btn btn-soft btn-sm" id="loadBtn">تحميل من الموقع</button></div>
       <div class="msg" id="listMsg"></div></div>
     <div id="plist"></div>
+  </div>
+
+  <div class="pane" id="pane-services">
+    <div class="card"><h3>خدماتنا وعروضنا</h3><p class="hint">دى الكروت الكبيرة اللى فى أول الموقع. ضيف خدمة، عدّل الاسم والوصف والصورة، أو احذف وغيّر الترتيب. زر "احجزي الخدمة" بيتعمل لوحده وبيفتح واتساب باسم الخدمة.</p>
+      <button class="btn btn-gold" id="addService">＋ إضافة خدمة</button>
+      <div class="msg" id="svcMsg"></div></div>
+    <div id="svcBox"></div>
   </div>
 
   <div class="pane" id="pane-prices">
@@ -360,6 +368,45 @@ $("galBox").addEventListener("change", function(e){
   pickImage(e.target.files[0], "gallery-" + g.id + "-" + k, function(path){ g[k] = path; renderGallery(); });
 });
 
+/* ===== الخدمات (الكروت الرئيسية) ===== */
+function svcReady(){ return Array.isArray(state.settings.services); }
+function renderServices(){
+  var box = $("svcBox");
+  if (!svcReady()){ box.innerHTML = '<div class="empty">قايمة الخدمات لسه ما اتحمّلتش. دوس "تحميل من الموقع" فى المنتجات.</div>'; return; }
+  var a = state.settings.services;
+  box.innerHTML = a.length ? "" : '<div class="empty">مفيش خدمات. دوس ＋ إضافة خدمة. (لو نشرت وهى فاضية، القسم بيختفى من الموقع.)</div>';
+  a.forEach(function(x, i){
+    var d = document.createElement("div"); d.className = "itm";
+    d.innerHTML = '<div class="itm-h"><span class="num">خدمة ' + (i+1) + '</span><span><button class="btn btn-soft btn-sm" data-sup="' + i + '">↑</button> <button class="btn btn-soft btn-sm" data-sdown="' + i + '">↓</button> <button class="btn btn-danger btn-sm" data-sdel="' + i + '">حذف</button></span></div>'
+      + '<label>اسم الخدمة</label><input type="text" data-sf="name" data-i="' + i + '" value="' + escA(x.name) + '">'
+      + '<label>وصف قصير</label><input type="text" data-sf="desc" data-i="' + i + '" value="' + escA(x.desc) + '">'
+      + '<label>النقاط (سطر لكل نقطة)</label><textarea data-sf="bullets" data-i="' + i + '">' + escT((x.bullets||[]).join("\n")) + '</textarea>'
+      + '<label>شارة على الصورة (اختيارى، مثال: جديد)</label><input type="text" data-sf="badge" data-i="' + i + '" value="' + escA(x.badge||"") + '">'
+      + '<label>الصورة</label>' + (src(x.img) ? '<img class="pimg" src="' + escA(src(x.img)) + '" alt="">' : '')
+      + '<div class="ptools">' + fileBtn("data-simg", i, x.img ? "تغيير الصورة" : "رفع صورة") + '</div>';
+    box.appendChild(d);
+  });
+}
+$("addService").onclick = function(){
+  if (!svcReady()){ msg($("svcMsg"), "err", "الخدمات لسه ما اتحمّلتش. حمّل من الموقع الأول."); return; }
+  state.settings.services.push({ id: uid("s"), name: "", desc: "", bullets: [], badge: "", img: "" }); markDirty(); renderServices();
+};
+$("svcBox").addEventListener("input", function(e){
+  var f = e.target.dataset.sf; if (!f) return; var x = state.settings.services[+e.target.dataset.i]; markDirty();
+  x[f] = f === "bullets" ? e.target.value.split("\n").map(function(t){ return t.trim(); }).filter(Boolean) : e.target.value;
+});
+$("svcBox").addEventListener("click", function(e){
+  var t = e.target, a = state.settings.services;
+  if (t.dataset.sdel !== undefined){ if (confirm("تحذف الخدمة دى من الموقع؟")){ a.splice(+t.dataset.sdel, 1); markDirty(); renderServices(); } }
+  if (t.dataset.sup !== undefined){ var i = +t.dataset.sup; if (i > 0){ var x = a[i-1]; a[i-1] = a[i]; a[i] = x; markDirty(); renderServices(); } }
+  if (t.dataset.sdown !== undefined){ var j = +t.dataset.sdown; if (j < a.length-1){ var y = a[j+1]; a[j+1] = a[j]; a[j] = y; markDirty(); renderServices(); } }
+});
+$("svcBox").addEventListener("change", function(e){
+  var v = e.target.dataset.simg; if (v === undefined || !e.target.files || !e.target.files[0]) return;
+  var x = state.settings.services[+v]; if (!x.id) x.id = uid("s");
+  pickImage(e.target.files[0], "service-" + x.id, function(path){ x.img = path; renderServices(); });
+});
+
 /* ===== الآراء ===== */
 function renderReviews(){
   var a = ex().reviews, box = $("revBox");
@@ -383,7 +430,7 @@ $("revBox").addEventListener("click", function(e){
 function renderSettings(){
   var s = ex(); $("sWhatsapp").value = s.whatsapp || ""; $("sFb").value = s.social.facebook || ""; $("sIg").value = s.social.instagram || "";
 }
-function renderAll(){ renderList(); renderPrices(); renderGallery(); renderReviews(); renderSettings(); }
+function renderAll(){ renderList(); renderServices(); renderPrices(); renderGallery(); renderReviews(); renderSettings(); }
 
 /* ===== التحميل ===== */
 function loadProducts(quiet){
@@ -439,6 +486,7 @@ $("publishBtn").onclick = function(){
   var used = {};
   state.products.forEach(function(p){ used[p.img] = 1; });
   s.gallery.forEach(function(g){ used[g.before] = 1; used[g.after] = 1; });
+  (Array.isArray(s.services) ? s.services : []).forEach(function(x){ used[x.img] = 1; });
   Object.keys(pending).forEach(function(path){
     if (!used[path]){ delete pending[path]; return; }
     chain = chain.then(function(){
