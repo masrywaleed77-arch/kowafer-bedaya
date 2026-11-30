@@ -157,6 +157,24 @@ footer p{margin-top:8px}
 .admin-link{display:inline-block;margin-top:10px;color:#8f7aa5;font-size:12px;text-decoration:none}
 .store-soon{text-align:center;color:var(--muted);padding:20px;grid-column:1/-1}
 .hours{text-align:right;display:inline-flex;align-items:center;gap:10px;margin:4px auto 18px;padding:10px 20px;border-radius:30px;border:1px solid var(--gold-l);background:rgba(255,255,255,.12);color:#fff;font-size:15px;font-weight:700;position:relative;z-index:3}.hours svg{width:20px;height:20px;fill:none;stroke:var(--gold-l);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hours small{font-weight:500;opacity:.85;font-size:13px}
+
+/* أقسام اختيارية: بتظهر بس لما يتحط فيها محتوى حقيقي */
+.opt{display:none}.opt.on{display:block}
+.pl{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 18px;box-shadow:0 8px 26px rgba(91,42,134,.08)}
+.pl-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.pl-row:last-child{border-bottom:0}.pl-row b{color:var(--purple);white-space:nowrap}
+.ga{display:grid;gap:18px;max-width:700px;margin:0 auto}
+.ga-item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 8px 26px rgba(91,42,134,.08)}
+.ga-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ga-pair figure{position:relative;margin:0;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:var(--soft)}
+.ga-pair img{width:100%;height:100%;object-fit:cover;display:block}
+.ga-pair figcaption{position:absolute;top:8px;right:8px;background:rgba(36,16,58,.78);color:#fff;font-size:12px;font-weight:800;padding:3px 12px;border-radius:20px}
+.ga-cap{text-align:center;margin:10px 4px 4px;font-weight:700;color:var(--muted);font-size:14px}
+.rv{display:grid;gap:14px;max-width:700px;margin:0 auto}
+.rv-item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 8px 26px rgba(91,42,134,.08)}
+.rv-item p{line-height:1.8}.rv-item b{display:block;margin-top:10px;color:var(--purple)}
+.soc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.soc a{color:var(--gold-l);border:1px solid var(--gold);border-radius:30px;padding:7px 18px;font-weight:700;text-decoration:none;font-size:14px}
 </style>
 </head>
 <body>
@@ -239,6 +257,10 @@ footer p{margin-top:8px}
   <div class="store-grid" id="storeGrid"></div>
   </section>
 
+<section class="opt" id="priceSec"><div class="sec-title"><h3>قائمة الأسعار</h3><div class="line"></div></div><div class="pl" id="priceList"></div></section>
+<section class="opt" id="gallerySec"><div class="sec-title"><h3>قبل وبعد</h3><div class="line"></div></div><div class="ga" id="galleryList"></div></section>
+<section class="opt" id="reviewSec"><div class="sec-title"><h3>آراء عميلاتنا</h3><div class="line"></div></div><div class="rv" id="reviewList"></div></section>
+
 <section class="why">
   <div class="sec-title"><h3>لماذا بداية؟</h3><div class="line"></div></div>
   <div class="why-grid">
@@ -263,9 +285,10 @@ footer p{margin-top:8px}
 <footer>
   <div class="fb">كوافير بداية - بيوتي سنتر</div>
   <div class="en">BIDA BEAUTY CENTER</div>
+  <div class="soc" id="socLinks"></div>
   <p>© <span id="yr">2026</span> جميع الحقوق محفوظة</p>
   <a class="admin-link" href="admin.html">دخول المدير</a>
-  <div style="opacity:.35;font-size:11px;margin-top:6px">v20261130c</div>
+  <div style="opacity:.35;font-size:11px;margin-top:6px">v20261130d</div>
 </footer>
 
 <div class="cart-overlay" id="cartOverlay"></div>
@@ -350,10 +373,30 @@ function renderStore(){
 rebuildProductsMap();
 renderStore();
 
+
+/* أقسام اختيارية من settings في products.json: مفيش محتوى = القسم مخفي */
+function renderExtras(st){
+  st = st || {};
+  function on(id, has){ var e = document.getElementById(id); if (e) e.classList[has ? "add" : "remove"]("on"); }
+  var pl = (st.priceList || []).filter(function(x){ return x && x.name && x.price; });
+  document.getElementById("priceList").innerHTML = pl.map(function(x){ return '<div class="pl-row"><span>' + esc(x.name) + '</span><b>' + esc(String(x.price)) + '</b></div>'; }).join("");
+  on("priceSec", pl.length);
+  var ga = (st.gallery || []).filter(function(x){ return x && x.before && x.after; });
+  document.getElementById("galleryList").innerHTML = ga.map(function(x){ return '<div class="ga-item"><div class="ga-pair"><figure><img src="' + esc(x.before) + '" alt="قبل" loading="lazy"><figcaption>قبل</figcaption></figure><figure><img src="' + esc(x.after) + '" alt="بعد" loading="lazy"><figcaption>بعد</figcaption></figure></div>' + (x.caption ? '<div class="ga-cap">' + esc(x.caption) + '</div>' : '') + '</div>'; }).join("");
+  on("gallerySec", ga.length);
+  var rv = (st.reviews || []).filter(function(x){ return x && x.text; });
+  document.getElementById("reviewList").innerHTML = rv.map(function(x){ return '<div class="rv-item"><p>' + esc(x.text) + '</p>' + (x.name ? '<b>' + esc(x.name) + '</b>' : '') + '</div>'; }).join("");
+  on("reviewSec", rv.length);
+  var so = st.social || {}, h = "";
+  if (/^https:\/\//.test(so.facebook || "")) h += '<a href="' + esc(so.facebook) + '" target="_blank" rel="noopener">فيسبوك</a>';
+  if (/^https:\/\//.test(so.instagram || "")) h += '<a href="' + esc(so.instagram) + '" target="_blank" rel="noopener">إنستجرام</a>';
+  document.getElementById("socLinks").innerHTML = h;
+}
 /* تحميل المخزون المحدّث من products.json */
 (function(){
   if (!/^https?:/.test(location.protocol)) return;
   fetch("products.json?v=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (d && d.settings) renderExtras(d.settings);
     if (d && d.products && d.products.length){
       STORE_PRODUCTS = d.products;
       if (d.settings && d.settings.whatsapp) STORE_SETTINGS.whatsapp = d.settings.whatsapp;
@@ -470,7 +513,7 @@ if (/[?&]cart=open/.test(location.search)){ cart = { velora: 1, bidapro: 1 }; re
 <script>
 /* فحص الإصدار: لو الصفحة قديمة على التليفون يعيد تحميلها مرة واحدة */
 (function(){
-  var BUILD = "20261130c";
+  var BUILD = "20261130d";
   if (!/^https?:/.test(location.protocol)) return;
   fetch("version.txt?v=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(t){
     if (!t) return; t = t.trim();
