@@ -135,6 +135,7 @@ textarea{min-height:64px}
   <div class="tabwrap"><span class="fade l" id="fadeL">‹</span><span class="fade r" id="fadeR">›</span><div class="tabs" id="tabs">
     <button class="tab on" data-tab="products">المنتجات</button>
     <button class="tab" data-tab="services">الخدمات</button>
+    <button class="tab" data-tab="offers">العروض</button>
     <button class="tab" data-tab="prices">الأسعار</button>
     <button class="tab" data-tab="gallery">قبل وبعد</button>
     <button class="tab" data-tab="reviews">الآراء</button>
@@ -156,6 +157,13 @@ textarea{min-height:64px}
       <button class="btn btn-gold" id="addService">＋ إضافة خدمة</button>
       <div class="msg" id="svcMsg"></div></div>
     <div id="svcBox"></div>
+  </div>
+
+  <div class="pane" id="pane-offers">
+    <div class="card"><h3>العروض</h3><p class="hint">أضف عرضاً حقيقياً فقط. يظهر قسم "عروضنا" في الموقع لما تنشر عرضاً واحداً على الأقل. السعر قبل الخصم يظهر فقط لو كتبته. لو كتبت تاريخ انتهاء، العرض يختفي تلقائياً بعده.</p>
+      <button class="btn btn-gold" id="addOffer">＋ إضافة عرض</button>
+      <div class="msg" id="offMsg"></div></div>
+    <div id="offBox"></div>
   </div>
 
   <div class="pane" id="pane-prices">
@@ -524,6 +532,48 @@ $("galBox").addEventListener("change", function(e){
   pickImage(e.target.files[0], "gallery-" + g.id + "-" + k, function(path){ g[k] = path; renderGallery(); });
 });
 
+/* ===== صور متعددة للخدمات والعروض (حد أقصى 8) ===== */
+function xList(k){ return k === "o" ? state.settings.offers : state.settings.services; }
+function xImgsHtml(k, i, x){
+  var list = getImgs(x), h = '', lab = k === "o" ? "العرض" : "الخدمة";
+  if (!list.length) h = '<div class="helper">لا توجد صور لهذا ' + (k === "o" ? "العرض" : "الخدمة") + ' بعد. ارفع صورة حقيقية واحدة على الأقل.</div>';
+  else h = '<div class="igrid">' + list.map(function(u, j){
+    var d = ' data-xk="' + k + '" data-xi="' + i + '" data-xj="' + j + '"';
+    return '<div class="icell' + (j === 0 ? ' main' : '') + '"><img src="' + escA(src(u)) + '" alt="">'
+      + '<div class="ilab">' + (j === 0 ? '★ الصورة الرئيسية' : 'صورة ' + (j + 1)) + '</div><div class="ibtns">'
+      + (j > 0 ? '<button type="button" class="btn btn-soft wide" data-xa="main"' + d + '>★ رئيسية</button>' : '')
+      + '<button type="button" class="btn btn-soft" data-xa="prev"' + d + (j === 0 ? ' disabled' : '') + ' aria-label="تقديم">→ قبل</button>'
+      + '<button type="button" class="btn btn-soft" data-xa="next"' + d + (j === list.length - 1 ? ' disabled' : '') + ' aria-label="تأخير">بعد ←</button>'
+      + '<button type="button" class="btn btn-danger wide" data-xa="del"' + d + '>حذف الصورة</button></div></div>';
+  }).join("") + '</div>';
+  h += '<div class="helper">' + list.length + ' من ' + MAX_IMGS + ' صور. الصورة الرئيسية هي اللي بتظهر في الكارت. العميلة بتتنقل بين باقي الصور بالسحب.</div>';
+  if (list.length < MAX_IMGS) h += '<label class="btn btn-soft btn-sm" style="margin:0;cursor:pointer">＋ ' + (list.length ? 'إضافة صور' : 'رفع صور') + '<input type="file" accept="image/*" multiple data-xfiles="' + k + ':' + i + '" style="display:none"></label>';
+  return h;
+}
+function xRender(k){ if (k === "o") renderOffers(); else renderServices(); }
+function xClick(k, e, msgEl){
+  var t = e.target.closest("button"); if (!t || t.dataset.xa === undefined) return false;
+  var i = +t.dataset.xi, j = +t.dataset.xj, x = xList(k)[i]; if (!x) return true;
+  var L = getImgs(x), a = t.dataset.xa;
+  if (a === "main" && j > 0){ var m = L.splice(j, 1)[0]; L.unshift(m); }
+  else if (a === "prev" && j > 0){ var q = L[j-1]; L[j-1] = L[j]; L[j] = q; }
+  else if (a === "next" && j < L.length - 1){ var r = L[j+1]; L[j+1] = L[j]; L[j] = r; }
+  else if (a === "del"){ if (!confirm("حذف الصورة؟ (الملف نفسه مش هيتمسح من الموقع)")) return true; L.splice(j, 1); }
+  setImgs(x, L); markDirty(); xRender(k); return true;
+}
+function xFiles(k, e, msgEl){
+  var v = e.target.dataset.xfiles; if (v === undefined || !e.target.files || !e.target.files.length) return false;
+  var pr = v.split(":"), x = xList(k)[+pr[1]]; if (!x) return true;
+  if (!x.id) x.id = uid(k);
+  var files = Array.prototype.slice.call(e.target.files), room = MAX_IMGS - getImgs(x).length;
+  if (files.length > room) msg(msgEl, "info", "الحد الأقصى " + MAX_IMGS + " صور. هتتضاف أول " + room + " صور بس.");
+  files = files.slice(0, Math.max(0, room));
+  var chain = Promise.resolve(), added = [];
+  files.forEach(function(f, n){ chain = chain.then(function(){ return new Promise(function(res){ pickImage(f, (k === "o" ? "offer-" : "service-") + x.id + "-" + n, function(path){ added.push(path); res(); }); }); }); });
+  chain.then(function(){ if (!added.length) return; setImgs(x, getImgs(x).concat(added)); markDirty(); xRender(k); msg(msgEl, "info", "تم تجهيز " + added.length + " صورة. هتترفع عند الضغط على زر النشر."); });
+  return true;
+}
+
 /* ===== الخدمات (الكروت الرئيسية) ===== */
 function svcReady(){ return Array.isArray(state.settings.services); }
 function renderServices(){
@@ -536,10 +586,12 @@ function renderServices(){
     d.innerHTML = '<div class="itm-h"><span class="num">خدمة ' + (i+1) + '</span><span><button class="btn btn-soft btn-sm" data-sup="' + i + '">↑</button> <button class="btn btn-soft btn-sm" data-sdown="' + i + '">↓</button> <button class="btn btn-danger btn-sm" data-sdel="' + i + '">حذف</button></span></div>'
       + '<label>اسم الخدمة</label><input type="text" data-sf="name" data-i="' + i + '" value="' + escA(x.name) + '">'
       + '<label>وصف قصير</label><input type="text" data-sf="desc" data-i="' + i + '" value="' + escA(x.desc) + '">'
+      + '<label>تفاصيل أكتر (اختياري، تظهر في صفحة الخدمة)</label><textarea data-sf="details" data-i="' + i + '">' + escT(x.details || "") + '</textarea>'
+      + '<label>السعر (اختياري، اكتبه زي ما يظهر، مثال: 300 أو "يبدأ من 300")</label><input type="text" data-sf="price" data-i="' + i + '" value="' + escA(x.price || "") + '">'
+      + '<label>المدة (اختياري، مثال: ساعة ونصف)</label><input type="text" data-sf="duration" data-i="' + i + '" value="' + escA(x.duration || "") + '">'
       + '<label>النقاط (سطر لكل نقطة)</label><textarea data-sf="bullets" data-i="' + i + '">' + escT((x.bullets||[]).join("\n")) + '</textarea>'
       + '<label>شارة على الصورة (اختياري، مثال: جديد)</label><input type="text" data-sf="badge" data-i="' + i + '" value="' + escA(x.badge||"") + '">'
-      + '<label>الصورة</label>' + (src(x.img) ? '<img class="pimg" src="' + escA(src(x.img)) + '" alt="">' : '')
-      + '<div class="ptools">' + fileBtn("data-simg", i, x.img ? "تغيير الصورة" : "رفع صورة") + '</div>';
+      + '<label>صور الخدمة</label>' + xImgsHtml("s", i, x);
     box.appendChild(d);
   });
 }
@@ -552,16 +604,56 @@ $("svcBox").addEventListener("input", function(e){
   x[f] = f === "bullets" ? e.target.value.split("\n").map(function(t){ return t.trim(); }).filter(Boolean) : e.target.value;
 });
 $("svcBox").addEventListener("click", function(e){
+  if (xClick("s", e, $("svcMsg"))) return;
   var t = e.target, a = state.settings.services;
   if (t.dataset.sdel !== undefined){ if (confirm("هل تريد حذف هذه الخدمة من الموقع؟")){ a.splice(+t.dataset.sdel, 1); markDirty(); renderServices(); } }
   if (t.dataset.sup !== undefined){ var i = +t.dataset.sup; if (i > 0){ var x = a[i-1]; a[i-1] = a[i]; a[i] = x; markDirty(); renderServices(); } }
   if (t.dataset.sdown !== undefined){ var j = +t.dataset.sdown; if (j < a.length-1){ var y = a[j+1]; a[j+1] = a[j]; a[j] = y; markDirty(); renderServices(); } }
 });
-$("svcBox").addEventListener("change", function(e){
-  var v = e.target.dataset.simg; if (v === undefined || !e.target.files || !e.target.files[0]) return;
-  var x = state.settings.services[+v]; if (!x.id) x.id = uid("s");
-  pickImage(e.target.files[0], "service-" + x.id, function(path){ x.img = path; renderServices(); });
+$("svcBox").addEventListener("change", function(e){ xFiles("s", e, $("svcMsg")); });
+
+/* ===== العروض ===== */
+function offReady(){ return loaded; }
+function renderOffers(){
+  var box = $("offBox");
+  if (!offReady()){ box.innerHTML = '<div class="empty">لم يتم تحميل البيانات بعد. اضغط "تحميل من الموقع" في تبويب المنتجات.</div>'; return; }
+  var a = Array.isArray(state.settings.offers) ? state.settings.offers : [];
+  box.innerHTML = a.length ? "" : '<div class="empty">لا توجد عروض. قسم العروض مش بيظهر للعميلات غير لما تضيف عرضاً حقيقياً وتنشر.</div>';
+  a.forEach(function(x, i){
+    var d = document.createElement("div"); d.className = "itm";
+    d.innerHTML = '<div class="itm-h"><span class="num">عرض ' + (i+1) + '</span><span><button class="btn btn-soft btn-sm" data-oup="' + i + '">↑</button> <button class="btn btn-soft btn-sm" data-odown="' + i + '">↓</button> <button class="btn btn-danger btn-sm" data-odel="' + i + '">حذف</button></span></div>'
+      + '<label>اسم العرض</label><input type="text" data-of="name" data-i="' + i + '" value="' + escA(x.name) + '">'
+      + '<label>وصف قصير</label><input type="text" data-of="desc" data-i="' + i + '" value="' + escA(x.desc || "") + '">'
+      + '<label>تفاصيل أكتر (اختياري)</label><textarea data-of="details" data-i="' + i + '">' + escT(x.details || "") + '</textarea>'
+      + '<label>السعر بعد الخصم (اكتبه زي ما يظهر)</label><input type="text" data-of="price" data-i="' + i + '" value="' + escA(x.price || "") + '">'
+      + '<label>السعر قبل الخصم (اختياري، يظهر مشطوب لو كتبته)</label><input type="text" data-of="oldPrice" data-i="' + i + '" value="' + escA(x.oldPrice || "") + '">'
+      + '<label>مدة العرض (اختياري، مثال: لمدة أسبوع)</label><input type="text" data-of="duration" data-i="' + i + '" value="' + escA(x.duration || "") + '">'
+      + '<label>تاريخ انتهاء العرض (اختياري، يختفي العرض تلقائياً بعده)</label><input type="date" data-of="endDate" data-i="' + i + '" value="' + escA(x.endDate || "") + '">'
+      + '<label>شروط العرض (اختياري)</label><textarea data-of="terms" data-i="' + i + '">' + escT(x.terms || "") + '</textarea>'
+      + '<label>النقاط (سطر لكل نقطة)</label><textarea data-of="bullets" data-i="' + i + '">' + escT((x.bullets||[]).join("\n")) + '</textarea>'
+      + '<label>شارة على الصورة (اختياري)</label><input type="text" data-of="badge" data-i="' + i + '" value="' + escA(x.badge || "") + '">'
+      + '<label><input type="checkbox" data-of="hidden" data-i="' + i + '"' + (x.hidden ? " checked" : "") + '> إخفاء العرض مؤقتاً</label>'
+      + '<label>صور العرض</label>' + xImgsHtml("o", i, x);
+    box.appendChild(d);
+  });
+}
+$("addOffer").onclick = function(){
+  if (!offReady()){ msg($("offMsg"), "err", "حمّل البيانات من الموقع أولاً."); return; }
+  if (!Array.isArray(state.settings.offers)) state.settings.offers = [];
+  state.settings.offers.push({ id: uid("o"), name: "", desc: "", bullets: [], badge: "", img: "", images: [] }); markDirty(); renderOffers();
+};
+$("offBox").addEventListener("input", function(e){
+  var f = e.target.dataset.of; if (!f) return; var x = state.settings.offers[+e.target.dataset.i]; markDirty();
+  x[f] = f === "bullets" ? e.target.value.split("\n").map(function(t){ return t.trim(); }).filter(Boolean) : (f === "hidden" ? e.target.checked : e.target.value);
 });
+$("offBox").addEventListener("click", function(e){
+  if (xClick("o", e, $("offMsg"))) return;
+  var t = e.target, a = state.settings.offers;
+  if (t.dataset.odel !== undefined){ if (confirm("هل تريد حذف هذا العرض من الموقع؟")){ a.splice(+t.dataset.odel, 1); markDirty(); renderOffers(); } }
+  if (t.dataset.oup !== undefined){ var i = +t.dataset.oup; if (i > 0){ var x = a[i-1]; a[i-1] = a[i]; a[i] = x; markDirty(); renderOffers(); } }
+  if (t.dataset.odown !== undefined){ var j = +t.dataset.odown; if (j < a.length-1){ var y = a[j+1]; a[j+1] = a[j]; a[j] = y; markDirty(); renderOffers(); } }
+});
+$("offBox").addEventListener("change", function(e){ xFiles("o", e, $("offMsg")); });
 
 /* ===== الأسئلة الشائعة ===== */
 function renderFaq(){
@@ -711,7 +803,7 @@ document.addEventListener("click", function(e){ var g = e.target.closest("[data-
 function renderSettings(){
   var s = ex(); syncDelivery(); $("sWhatsapp").value = s.whatsapp || ""; $("sFb").value = s.social.facebook || ""; $("sIg").value = s.social.instagram || ""; $("sPhone").value = s.phone || ""; $("sHDays").value = s.hours.days || ""; $("sHTime").value = s.hours.time || ""; $("sAddr").value = s.address || ""; var pl = (s.policies && typeof s.policies === "object") ? s.policies : {}; $("sPolShip").value = pl.shipping || ""; $("sPolRet").value = pl.returns || ""; $("sPolPriv").value = pl.privacy || ""; showWa(); renderReady();
 }
-function renderAll(){ renderList(); renderZones(); renderServices(); renderFaq(); renderPrices(); renderGallery(); renderReviews(); renderSettings(); }
+function renderAll(){ renderList(); renderZones(); renderServices(); renderOffers(); renderFaq(); renderPrices(); renderGallery(); renderReviews(); renderSettings(); }
 
 /* ===== التحميل ===== */
 function loadProducts(quiet){
@@ -764,6 +856,15 @@ $("publishBtn").onclick = function(){
   } else if (!s.shipping.zones.length) delete s.shipping;
   s.phone = $("sPhone").value.trim(); s.address = $("sAddr").value.trim();
   (function(){ var p = {}, a1 = $("sPolShip").value.trim(), a2 = $("sPolRet").value.trim(), a3 = $("sPolPriv").value.trim(); if (a1) p.shipping = a1; if (a2) p.returns = a2; if (a3) p.privacy = a3; if (Object.keys(p).length) s.policies = p; else delete s.policies; })();
+  (function(){
+    function clean(x){ var L = getImgs(x); x.img = L[0] || ""; if (L.length > 1) x.images = L.slice(1); else delete x.images;
+      ["price","oldPrice","duration","details","terms","endDate","badge","desc"].forEach(function(k){ if (typeof x[k] === "string"){ x[k] = x[k].trim(); if (!x[k]) delete x[k]; } });
+      if (x.hidden !== true) delete x.hidden; }
+    (Array.isArray(s.services) ? s.services : []).forEach(clean);
+    if (Array.isArray(s.offers)){ s.offers.forEach(clean); if (!s.offers.length) delete s.offers; }
+  })();
+  if (Array.isArray(s.offers) && s.offers.some(function(o){ return !String(o.name || "").trim(); })){ msg(el, "err", "في عرض من غير اسم. اكتب اسمه أو احذفه."); goTab("offers"); return; }
+  if (Array.isArray(s.services) && s.services.some(function(o){ return !String(o.name || "").trim(); })){ msg(el, "err", "في خدمة من غير اسم. اكتب اسمها أو احذفها."); goTab("services"); return; }
   s.hours = { days: $("sHDays").value.trim(), time: $("sHTime").value.trim() };
   var fb = $("sFb").value.trim(), ig = $("sIg").value.trim();
   if ((fb && !/^https:\/\//.test(fb)) || (ig && !/^https:\/\//.test(ig))){ msg(el, "err", "يجب أن تبدأ روابط فيسبوك وإنستجرام بـ https://"); goTab("settings"); return; }
@@ -781,7 +882,7 @@ $("publishBtn").onclick = function(){
   var used = {};
   state.products.forEach(function(p){ getImgs(p).forEach(function(u){ used[u] = 1; }); });
   s.gallery.forEach(function(g){ used[g.before] = 1; used[g.after] = 1; });
-  (Array.isArray(s.services) ? s.services : []).forEach(function(x){ used[x.img] = 1; });
+  (Array.isArray(s.services) ? s.services : []).concat(Array.isArray(s.offers) ? s.offers : []).forEach(function(x){ getImgs(x).forEach(function(u){ used[u] = 1; }); });
   Object.keys(pending).forEach(function(path){
     if (!used[path]){ delete pending[path]; return; }
     chain = chain.then(function(){
@@ -793,10 +894,11 @@ $("publishBtn").onclick = function(){
   });
   chain.then(function(){
     var payload = { settings: s, products: state.products.map(function(p){
-      return { id: p.id, name: p.name, cartName: p.cartName || p.name, desc: p.desc,
-               price: p.price, oldPrice: p.oldPrice || null, img: getImgs(p)[0] || "",
-               images: getImgs(p).slice(1),
-               bullets: p.bullets || [], badge: p.badge || "", hidden: !!p.hidden, out: !!p.out };
+      var o = { id: p.id, name: p.name, cartName: p.cartName || p.name, desc: p.desc,
+               price: p.price, oldPrice: p.oldPrice || null, img: getImgs(p)[0] || "" };
+      if (getImgs(p).length > 1) o.images = getImgs(p).slice(1);
+      o.bullets = p.bullets || []; o.badge = p.badge || ""; o.hidden = !!p.hidden; o.out = !!p.out;
+      return o;
     })};
     return putFile("products.json", b64enc(JSON.stringify(payload, null, 2)), "admin: update products").then(function(r){
       if (!r.ok) throw new Error("products.json (" + r.status + ")");
