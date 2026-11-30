@@ -200,6 +200,10 @@ footer{padding:34px 18px 28px;text-align:center}
 .faq details[open] summary::after{content:"\2212"}
 .faq details p{padding:0 0 14px;color:var(--muted);line-height:1.9}
 .hero .cta-row .btn-shop{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid var(--gold-l)}
+/* صفحة المتجر: شريط سفلى ثابت للأيقونات العائمة، المحتوى بيعدّى فوقه فمفيش تغطية أبداً */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.store-bar{position:fixed;left:0;right:0;bottom:0;height:calc(80px + env(safe-area-inset-bottom,0px));background:#fff8f3;border-top:1px solid #ecd9c0;box-shadow:0 -4px 14px rgba(61,24,96,.08);z-index:50}
+.install-chip{right:auto;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -220,7 +224,8 @@ footer{padding:34px 18px 28px;text-align:center}
   <div class="store-grid" id="storeGrid"></div>
   </section>
 <p style="text-align:center;margin:26px 0 8px"><a class="head-btn" href="index.html" style="display:inline-block;text-decoration:none">← رجوع لصفحة الصالون</a></p>
-<div style="opacity:.35;font-size:11px;text-align:center;margin:10px 0 0">v20261130g</div>
+<div style="opacity:.35;font-size:11px;text-align:center;margin:10px 0 0">v20261130h</div>
+<div class="store-bar" aria-hidden="true"></div>
 <div class="cart-overlay" id="cartOverlay"></div>
 <div class="cart-sheet" id="cartSheet" role="dialog" aria-label="سلة التسوق">
   <div class="cart-head"><h4>سلة التسوق</h4><button class="cart-close" id="cartClose" type="button" aria-label="إغلاق">✕</button></div>
@@ -422,45 +427,11 @@ if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
 /* معاينة السلة: ?cart=open */
 if (/[?&]cart=open/.test(location.search)){ cart = { velora: 1, bidapro: 1 }; renderCart(); openCart(); }
 </script>
-<script>
-/* الأيقونات العائمة تختفى لو هتغطى نص أو زر أو سعر، وترجع لما تبعد */
-(function(){
-  var floats = [].slice.call(document.querySelectorAll(".float-wa,.float-cart,.install-chip"));
-  var ctl = ".add-cart,.book,.btn,.soc a,.head-btn,.faq summary,.out-stock,.admin-link,.cart-close";
-  var txt = "h3,h4,p,li,.price,.pl-row span,.pl-row b,.rv-item b,.ft-item span,.ft-item b,.ga-cap,.sec-sub,small,.old-price,.hours span";
-  var busy = false;
-  function hit(a, b){ return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom); }
-  function inScope(e){ return !e.closest(".float-wa,.float-cart,.install-chip,.cart-sheet,header,.toast"); }
-  function check(){
-    busy = false;
-    if (document.getElementById("cartSheet").classList.contains("open")) return;
-    var vh = window.innerHeight, zone = vh - 160, rects = [];
-    [].slice.call(document.querySelectorAll(ctl)).forEach(function(e){ if (!inScope(e)) return; var r = e.getBoundingClientRect(); if (r.width && r.bottom > zone && r.top < vh) rects.push(r); });
-    var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
-    while ((n = tw.nextNode())){
-      if (!n.nodeValue.trim()) continue;
-      var pe = n.parentElement; if (!pe || !inScope(pe) || pe.closest("script,style,noscript")) continue;
-      var r0 = pe.getBoundingClientRect(); if (!r0.width || r0.bottom < zone || r0.top > vh) continue;
-      rg.selectNodeContents(n);
-      [].forEach.call(rg.getClientRects(), function(r){ if (r.width > 1 && r.bottom > zone && r.top < vh) rects.push(r); });
-    }
-    floats.forEach(function(f){
-      f.classList.remove("away");
-      var fr = f.getBoundingClientRect(), pad = 6;
-      var box = { left: fr.left - pad, right: fr.right + pad, top: fr.top - pad, bottom: fr.bottom + pad };
-      if (fr.width && rects.some(function(r){ return hit(box, r); })) f.classList.add("away");
-    });
-  }
-  function sched(){ if (!busy){ busy = true; requestAnimationFrame(check); } }
-  window.addEventListener("scroll", sched, { passive: true });
-  window.addEventListener("resize", sched);
-  setTimeout(sched, 800); setTimeout(sched, 2500);
-})();
-</script>
+
 <script>
 /* فحص الإصدار: لو الصفحة قديمة على التليفون يعيد تحميلها مرة واحدة */
 (function(){
-  var BUILD = "20261130g";
+  var BUILD = "20261130h";
   if (!/^https?:/.test(location.protocol)) return;
   fetch("version.txt?v=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(t){
     if (!t) return; t = t.trim();
