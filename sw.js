@@ -1,7 +1,7 @@
-/* كوافير بداية - Service Worker v3
+/* كوافير بداية - Service Worker v4
    الشبكة أولاً لكل شيء (الصفحات، المنتجات، الصور) عشان التطبيق المثبت يجيب الجديد دايماً.
    الكاش للاحتياط بس لو مفيش نت. */
-var CACHE = 'bedaya-v3';
+var CACHE = 'bedaya-v4';
 
 self.addEventListener('install', function(e){
   self.skipWaiting();

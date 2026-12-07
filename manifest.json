@@ -1,15 +1,15 @@
 {
- "name": "كوافير بداية | BIDA BEAUTY CENTER",
+ "name": "كوافير بداية | Bedaya Beauty Salon",
  "short_name": "كوافير بداية",
- "description": "كوافير بداية - بيوتي سنتر: احجزي خدماتك وتسوّقي منتجات العناية، الدفع عند الاستلام",
+ "description": "كوافير بداية - بيوتي سنتر: احجزي خدمات الشعر والبشرة والميك أب، وتسوّقي منتجات العناية.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
  "dir": "rtl",
  "lang": "ar",
- "background_color": "#3d1860",
- "theme_color": "#3d1860",
+ "background_color": "#fdf8f4",
+ "theme_color": "#B0587A",
  "icons": [
   {
    "src": "icon-192.png",

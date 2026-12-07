@@ -12,7 +12,10 @@
           "منتجات عالية الجودة"
         ],
         "badge": "الأكثر طلباً",
-        "img": "service-1.jpg"
+        "img": "service-1.jpg",
+        "category": "hair",
+        "price": "",
+        "duration": ""
       },
       {
         "id": "s2",
@@ -24,7 +27,10 @@
           "ألوان تناسب بشرتك وإطلالتك"
         ],
         "badge": "",
-        "img": "service-2.jpg"
+        "img": "service-2.jpg",
+        "category": "makeup",
+        "price": "",
+        "duration": ""
       },
       {
         "id": "s3",
@@ -36,7 +42,10 @@
           "نتيجة واضحة من الجلسة الأولى"
         ],
         "badge": "جديد",
-        "img": "service-3.jpg"
+        "img": "service-3.jpg",
+        "category": "skin",
+        "price": "",
+        "duration": ""
       },
       {
         "id": "s4",
@@ -48,7 +57,10 @@
           "عناية بالبشرة والشعر قبل الفرح"
         ],
         "badge": "باقات خاصة",
-        "img": "service-4.jpg"
+        "img": "service-4.jpg",
+        "category": "bridal",
+        "price": "",
+        "duration": ""
       }
     ],
     "hours": {
@@ -56,7 +68,51 @@
       "time": "من 10 صباحاً حتى 10 مساءً"
     },
     "phone": "01153017668",
-    "address": "كفر صقر، الشرقية"
+    "address": "كفر صقر، الشرقية",
+    "categories": [
+      {
+        "id": "hair",
+        "name": "الشعر والبروتين"
+      },
+      {
+        "id": "skin",
+        "name": "البشرة"
+      },
+      {
+        "id": "color",
+        "name": "الصبغات والهايلايت"
+      },
+      {
+        "id": "makeup",
+        "name": "الميك أب"
+      },
+      {
+        "id": "nails",
+        "name": "الأظافر"
+      },
+      {
+        "id": "bridal",
+        "name": "العرايس والباقات"
+      }
+    ],
+    "packages": [],
+    "offers": [],
+    "gallery": [],
+    "reviews": [],
+    "priceList": [],
+    "faq": [],
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "tiktok": ""
+    },
+    "booking": {
+      "slots": {
+        "from": "10:00",
+        "to": "21:30",
+        "step": 30
+      }
+    }
   },
   "products": [
     {
