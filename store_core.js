@@ -7,7 +7,8 @@ var loadState = "loading";
 function esc(s){
   return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
-function num(v){ var n = Number(v); return isFinite(n) && n >= 0 ? n : NaN; }
+function arDigits(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); }).replace(/\u066B/g, "."); }
+function num(v){ var n = Number(arDigits(String(v == null ? "" : v)).replace(/[\u066C,\s]/g, "")); return isFinite(n) && n >= 0 ? n : NaN; }
 function fmt(n){ return String(Math.round(n * 100) / 100); }
 function waNum(){ return STORE_SETTINGS.whatsapp || WHATSAPP_NUMBER; }
 function delivery(){ var d = (STORE_META && STORE_META.delivery && typeof STORE_META.delivery === "object") ? STORE_META.delivery : {}; var mode = (d.mode === "deliver" || d.mode === "pickup" || d.mode === "both") ? d.mode : ((d.deliver === false && d.pickup === true) ? "pickup" : "deliver"); return { mode: mode, deliver: mode !== "pickup", pickup: mode !== "deliver" }; }

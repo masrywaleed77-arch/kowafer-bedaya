@@ -789,6 +789,7 @@ $("zoneBox").addEventListener("click", function(e){
   var t = e.target;
   if (t.dataset.zdel !== undefined && confirm("هل تريد حذف هذه المنطقة؟")){ ex().shipping.zones.splice(+t.dataset.zdel, 1); markDirty(); renderZones(); }
 });
+function latDigits(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); }).replace(/\u066B/g, "."); }
 function arNum(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return d.charCodeAt(0) - 0x0660; }).replace(/[\u066B,]/g, ".").trim(); }
 function zoneErrors(){
   var bad = "";
@@ -945,12 +946,13 @@ $("publishBtn").onclick = function(){
   (function(){ var p = {}, a1 = $("sPolShip").value.trim(), a2 = $("sPolRet").value.trim(), a3 = $("sPolPriv").value.trim(); if (a1) p.shipping = a1; if (a2) p.returns = a2; if (a3) p.privacy = a3; if (Object.keys(p).length) s.policies = p; else delete s.policies; })();
   (function(){
     function clean(x){ var L = getImgs(x); x.img = L[0] || ""; if (L.length > 1) x.images = L.slice(1); else delete x.images;
-      ["price","oldPrice","duration","details","terms","endDate","badge","desc"].forEach(function(k){ if (typeof x[k] === "string"){ x[k] = x[k].trim(); if (!x[k]) delete x[k]; } });
+      ["price","oldPrice","duration","details","terms","endDate","badge","desc"].forEach(function(k){ if (typeof x[k] === "string"){ x[k] = x[k].trim(); if (k === "price" || k === "oldPrice") x[k] = latDigits(x[k]); if (!x[k]) delete x[k]; } });
       if (x.hidden !== true) delete x.hidden; }
     (Array.isArray(s.services) ? s.services : []).forEach(clean);
     if (Array.isArray(s.offers)){ s.offers.forEach(clean); if (!s.offers.length) delete s.offers; }
     if (Array.isArray(s.packages)){ s.packages.forEach(clean); if (!s.packages.length) delete s.packages; }
   })();
+  if (Array.isArray(s.priceList)) s.priceList.forEach(function(x){ if (x && typeof x.price === "string"){ x.price = latDigits(x.price).trim(); if (!x.price) delete x.price; } });
   if (Array.isArray(s.offers) && s.offers.some(function(o){ return !String(o.name || "").trim(); })){ msg(el, "err", "في عرض من غير اسم. اكتب اسمه أو احذفه."); goTab("offers"); return; }
   if (Array.isArray(s.services) && s.services.some(function(o){ return !String(o.name || "").trim(); })){ msg(el, "err", "في خدمة من غير اسم. اكتب اسمها أو احذفها."); goTab("services"); return; }
   if (Array.isArray(s.packages) && s.packages.some(function(o){ return !String(o.name || "").trim(); })){ msg(el, "err", "في باقة من غير اسم. اكتب اسمها أو احذفها."); goTab("packages"); return; }

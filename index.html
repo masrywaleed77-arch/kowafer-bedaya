@@ -666,7 +666,7 @@ body{padding-bottom:74px}
 <script>
 "use strict";
 /* ================= الإعدادات والبيانات ================= */
-var BUILD = "20261207a";
+var BUILD = "20261208a";
 var CFG = {
   whatsapp: "201153017668",
   phone: "01153017668",
@@ -703,7 +703,7 @@ function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace
 function arDigits(s){ return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); }); }
 function num(v){ var n = parseFloat(arDigits(String(v == null ? "" : v)).replace(/[^\d.]/g, "")); return isFinite(n) ? n : 0; }
 function money(v){ var n = num(v); return n > 0 ? n.toLocaleString("en-US") + " جنيه" : ""; }
-function priceText(v){ var s = String(v == null ? "" : v).trim(); if (!s) return ""; return /^[\d.,٠-٩]+$/.test(s) ? money(s) : s; }
+function priceText(v){ var s = arDigits(String(v == null ? "" : v)).trim(); if (!s) return ""; return /^[\d.,]+$/.test(s) ? money(s) : s; }
 function imgs(x){ var out = [], seen = {}; [x.img].concat(Array.isArray(x.images) ? x.images : []).forEach(function(u){ if (typeof u === "string" && u && !seen[u]){ seen[u] = 1; out.push(u); } }); return out; }
 function setVisible(id, on){
   var s = $(id); if (s) s.hidden = !on;
@@ -1024,9 +1024,9 @@ function validate(){
   return ok;
 }
 function fmtDate(iso){
-  try { var p = iso.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch(e){ return iso; }
+  try { var p = iso.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch(e){ return iso; }
 }
-function fmtTime(hm){ try { var p = hm.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); return d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch(e){ return hm; } }
+function fmtTime(hm){ try { var p = hm.split(":"), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); return d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" }); } catch(e){ return hm; } }
 function buildBooking(){
   var sel = $("bService"), svc = sel.value ? sel.options[sel.selectedIndex].textContent.trim() : "";
   var name = $("bName").value.trim(), ph = normPhone($("bPhone").value);
