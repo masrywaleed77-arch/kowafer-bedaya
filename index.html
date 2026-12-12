@@ -291,7 +291,7 @@ body{padding-bottom:74px}
 .d-dots{display:flex;gap:5px;justify-content:center;padding:9px}
 .d-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
 .d-dots i.on{background:var(--rose-d);width:16px;border-radius:3px}
-.d-info h1{font-size:clamp(22px,6vw,30px);color:var(--rose-dd);font-weight:800;line-height:1.4;margin-top:6px}
+.d-info h1,.d-info h2{font-size:clamp(22px,6vw,30px);color:var(--rose-dd);font-weight:800;line-height:1.4;margin-top:6px}
 .d-price{font-size:21px;font-weight:800;color:var(--gold);margin-top:8px}
 .d-desc{font-size:15px;color:#5f4a51;margin-top:12px;line-height:1.9}
 .d-list{list-style:none;margin-top:14px}
@@ -342,6 +342,18 @@ body{padding-bottom:74px}
   "hasMap":"https://goo.gl/maps/tRrqiH2Tp8ZpggEP9",
   "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"10:00","closes":"22:00"}],
   "potentialAction":{"@type":"ReserveAction","target":{"@type":"EntryPoint","urlTemplate":"https://masrywaleed77-arch.github.io/kowafer-bedaya/#book","actionPlatform":["http://schema.org/DesktopWebPlatform","http://schema.org/MobileWebPlatform"]},"result":{"@type":"Reservation","name":"حجز موعد"}}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebSite",
+  "@id":"https://masrywaleed77-arch.github.io/kowafer-bedaya/#website",
+  "url":"https://masrywaleed77-arch.github.io/kowafer-bedaya/",
+  "name":"كوافير بداية",
+  "alternateName":"Bedaya Beauty Salon",
+  "inLanguage":"ar",
+  "publisher":{"@id":"https://masrywaleed77-arch.github.io/kowafer-bedaya/#salon"}
 }
 </script>
 <script data-goatcounter="https://bedaya.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -667,7 +679,7 @@ body{padding-bottom:74px}
 <script>
 "use strict";
 /* ================= الإعدادات والبيانات ================= */
-var BUILD = "20261208a";
+var BUILD = "20261212a";
 var CFG = {
   whatsapp: "201153017668",
   phone: "01153017668",
@@ -905,7 +917,7 @@ function openDetail(id, push){
   $("detailBody").innerHTML =
     '<div class="d-gal">' + (slides || '<div style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px">لا توجد صورة لهذه الخدمة بعد</div>') + dots + '</div>'
     + '<div class="d-info">' + (s.badge ? '<span class="badge" style="position:static;display:inline-block">' + esc(s.badge) + '</span>' : '')
-    + '<h1>' + esc(s.name) + '</h1>'
+    + '<h2>' + esc(s.name) + '</h2>'
     + (priceText(s.price) ? '<div class="d-price">' + esc(priceText(s.price)) + '</div>' : '')
     + (s.duration ? '<div class="card-meta"><span class="tag">المدة: ' + esc(s.duration) + '</span>' + (s.category ? '<span class="tag">' + esc(catName(s.category)) + '</span>' : '') + '</div>' : (s.category ? '<div class="card-meta"><span class="tag">' + esc(catName(s.category)) + '</span></div>' : ''))
     + (s.desc ? '<p class="d-desc">' + esc(s.desc) + '</p>' : '')

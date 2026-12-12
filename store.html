@@ -288,7 +288,7 @@ body.pp-open .float-cart,body.pp-open .float-wa,body.pp-open .install-chip,body.
 .pp-dots i.on{background:var(--purple);width:20px;border-radius:6px}
 .pp-count{text-align:center;color:var(--muted);font-size:12.5px;margin-top:6px}
 .pp-noimg{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:20px;background:var(--soft);color:var(--muted);text-align:center;padding:20px}
-.pp-info h1{font-size:23px;font-weight:800;color:var(--purple);line-height:1.5;margin:6px 0}
+.pp-info h1,.pp-info h2{font-size:23px;font-weight:800;color:var(--purple);line-height:1.5;margin:6px 0}
 .pp-badge{position:static;display:inline-block}
 .pp-price{margin:6px 0 10px}
 .pp-desc{color:var(--muted);line-height:1.9;margin:8px 0}
@@ -631,7 +631,7 @@ function openDet(id){
     + '<div class="pp-wrap"><div class="pp-gal">'
     + (imgs.length ? '<div class="pp-track" id="ppTrack" dir="ltr">' + slides + '</div>' + dots + (imgs.length > 1 ? '<div class="pp-count">' + imgs.length + ' صور · اسحبي للتنقل</div>' : '<div class="pp-count">اضغطي على الصورة للتكبير</div>') : '<div class="pp-noimg">لا توجد صورة لهذا المنتج بعد</div>')
     + '</div><div class="pp-info">' + (p.badge ? '<span class="badge pp-badge">' + esc(p.badge) + '</span>' : '')
-    + '<h1>' + esc(p.name) + '</h1>'
+    + '<h2>' + esc(p.name) + '</h2>'
     + '<div class="price-row pp-price"><div class="price">' + fmt(num(p.price)) + ' <small>جنيه</small>' + (pct ? ' <del class="old-price">' + esc(fmt(num(p.oldPrice))) + '</del><span class="disc">خصم ' + pct + '%</span>' : '') + '</div></div>'
     + (p.desc ? '<p class="pp-desc">' + esc(p.desc) + '</p>' : '')
     + (p.bullets && p.bullets.length ? '<ul class="pp-list">' + p.bullets.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
@@ -826,7 +826,7 @@ if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
 <script>
 /* فحص الإصدار: لو الصفحة قديمة على التليفون يعيد تحميلها مرة واحدة */
 (function(){
-  var BUILD = "20261208a";
+  var BUILD = "20261212a";
   if (!/^https?:/.test(location.protocol)) return;
   fetch("version.txt?v=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(t){
     if (!t) return; t = t.trim();
